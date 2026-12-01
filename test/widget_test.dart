@@ -50,6 +50,17 @@ void main() {
                     'dueAt': '2026-11-26T15:00:00Z',
                     'status': 'SUBMITTED',
                   },
+                  if (request.url.queryParameters['status'] ==
+                      'SUBMITTED,EXCEPTED')
+                    {
+                      'obligationId': 6,
+                      'activity': 'Tarea con impedimento sin enviar',
+                      'siteName': 'Sede de prueba',
+                      'operatorName': 'Operario de prueba',
+                      'dueAt': '2026-11-26T16:00:00Z',
+                      'status': 'EXCEPTED',
+                      'reviewReady': false,
+                    },
                 ],
                 'counts': {'SUBMITTED': 1},
                 'total': 1,
@@ -103,6 +114,11 @@ void main() {
       expect(tester.element(find.byType(OperviaBackdrop)), same(backdrop));
     }
     expect(requests.last.url.queryParameters['status'], 'SUBMITTED,EXCEPTED');
+    expect(find.textContaining('Pendiente de envío'), findsOneWidget);
+    final requestCount = requests.length;
+    await tester.tap(find.text('Tarea con impedimento sin enviar'));
+    await tester.pumpAndSettle();
+    expect(requests, hasLength(requestCount));
 
     await tester.tap(find.text('Limpieza de aulas'));
     await tester.pumpAndSettle();
@@ -160,7 +176,12 @@ void main() {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const OperviaApp());
+    final api = ApiClient(
+      baseUrl: 'https://example.test',
+      client: MockClient((_) async => http.Response('', 404)),
+    );
+    addTearDown(api.close);
+    await tester.pumpWidget(OperviaApp(api: api));
     final backdrop = tester.element(find.byType(OperviaBackdrop));
 
     void expectSharedBackdrop() {

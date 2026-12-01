@@ -30,6 +30,9 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
     _review = widget.repository.review(widget.obligationId);
   }
 
+  void _reload() =>
+      setState(() => _review = widget.repository.review(widget.obligationId));
+
   void _showPhoto(int id) {
     final photo = widget.repository.photo(id);
     showDialog<void>(
@@ -96,13 +99,14 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
                   ApiException(:final message) => message,
                   _ => 'No se pudo cargar la revisión.',
                 },
-                onRetry: () => setState(
-                  () => _review = widget.repository.review(widget.obligationId),
-                ),
+                onRetry: _reload,
               );
             }
             final review = snapshot.data;
-            if (review == null) return const LoadingView();
+            if (review == null ||
+                snapshot.connectionState != ConnectionState.done) {
+              return const LoadingView();
+            }
             final execution = review.execution;
             final operator = execution['operator'];
             return ListView(
@@ -202,11 +206,180 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
                         ),
                     ],
                   ),
+                if (review.decision case {
+                  'outcome': final String outcome,
+                  'explanation': final String explanation,
+                })
+                  _ReviewSection(
+                    title: 'Resultado vigente',
+                    children: [
+                      Text(switch (outcome) {
+                        'COMPLIANT' => 'Conforme',
+                        'EXCEPTION_ACCEPTED' => 'Excepción aceptada',
+                        'NON_COMPLIANT' => 'No conforme',
+                        _ => outcome,
+                      }),
+                      Text(explanation),
+                    ],
+                  ),
+                if (review.canEvaluate)
+                  _EvaluationForm(
+                    key: ValueKey((review.reviewVersion, review.caseVersion)),
+                    review: review,
+                    repository: widget.repository,
+                    onSaved: _reload,
+                  ),
               ],
             );
           },
         ),
       ),
+    ),
+  );
+}
+
+class _EvaluationForm extends StatefulWidget {
+  const _EvaluationForm({
+    super.key,
+    required this.review,
+    required this.repository,
+    required this.onSaved,
+  });
+
+  final ComplianceReview review;
+  final ComplianceReviewRepository repository;
+  final VoidCallback onSaved;
+
+  @override
+  State<_EvaluationForm> createState() => _EvaluationFormState();
+}
+
+class _EvaluationFormState extends State<_EvaluationForm> {
+  final _form = GlobalKey<FormState>();
+  final _explanation = TextEditingController();
+  final _reason = TextEditingController();
+  final _exceptions = <int, bool>{};
+  bool? _criterionPassed;
+  bool _saving = false;
+  bool _stale = false;
+  String? _error;
+
+  bool get _isReevaluation => (widget.review.caseVersion ?? 0) > 0;
+
+  @override
+  void dispose() {
+    _explanation.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving || _stale || !_form.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.repository.evaluate(
+        widget.review,
+        criterionPassed: _criterionPassed!,
+        exceptionsAccepted: _exceptions,
+        explanation: _explanation.text.trim(),
+        reevaluationReason: _reason.text.trim(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Evaluación registrada.')));
+      widget.onSaved();
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _stale = error.statusCode == 409;
+          _error = _stale
+              ? 'La revisión cambió. Actualízala antes de evaluar.'
+              : error.message;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  String? _required(String? value) =>
+      value == null || value.trim().isEmpty ? 'Completa este campo.' : null;
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _form,
+    child: _ReviewSection(
+      title: _isReevaluation
+          ? 'Reevaluar cumplimiento'
+          : 'Evaluar cumplimiento',
+      children: [
+        DropdownButtonFormField<bool>(
+          decoration: const InputDecoration(labelText: 'Ejecución y evidencia'),
+          items: const [
+            DropdownMenuItem(value: true, child: Text('Cumple')),
+            DropdownMenuItem(value: false, child: Text('No cumple')),
+          ],
+          onChanged: _saving ? null : (value) => _criterionPassed = value,
+          validator: (value) => value == null ? 'Selecciona una opción.' : null,
+        ),
+        for (final exception in widget.review.exceptions)
+          DropdownButtonFormField<bool>(
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: 'Impedimento #${exception['id']}',
+            ),
+            items: const [
+              DropdownMenuItem(value: true, child: Text('Aceptar impedimento')),
+              DropdownMenuItem(
+                value: false,
+                child: Text('Rechazar impedimento'),
+              ),
+            ],
+            onChanged: _saving
+                ? null
+                : (value) {
+                    if (value != null) {
+                      _exceptions[exception['id'] as int] = value;
+                    }
+                  },
+            validator: (value) =>
+                value == null ? 'Selecciona una opción.' : null,
+          ),
+        TextFormField(
+          controller: _explanation,
+          enabled: !_saving,
+          maxLines: 3,
+          maxLength: widget.review.exceptions.isEmpty ? 4000 : 2000,
+          decoration: const InputDecoration(
+            labelText: 'Sustento de la decisión',
+          ),
+          validator: _required,
+        ),
+        if (_isReevaluation)
+          TextFormField(
+            controller: _reason,
+            enabled: !_saving,
+            maxLength: 2000,
+            decoration: const InputDecoration(
+              labelText: 'Motivo de reevaluación',
+            ),
+            validator: _required,
+          ),
+        if (_error case final String error) Text(error),
+        if (_stale)
+          TextButton(
+            onPressed: widget.onSaved,
+            child: const Text('Actualizar revisión'),
+          ),
+        FilledButton(
+          onPressed: _saving || _stale ? null : _save,
+          child: Text(_saving ? 'Guardando…' : 'Registrar evaluación'),
+        ),
+      ],
     ),
   );
 }

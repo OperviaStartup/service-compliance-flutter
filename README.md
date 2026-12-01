@@ -1,6 +1,6 @@
 # Opervia Service Compliance
 
-Aplicación Flutter para supervisión de obligaciones operativas. Los supervisores pueden iniciar sesión, consultar el estado operativo y revisar ejecuciones enviadas. La demo de incidencias está disponible desde la pantalla de acceso con datos de muestra.
+Aplicación Flutter para supervisión de obligaciones operativas. Los supervisores pueden iniciar sesión, consultar el estado operativo y revisar y evaluar ejecuciones enviadas. La demo de incidencias está disponible desde la pantalla de acceso con datos de muestra.
 
 Versión inicial: `0.0.1` (build `1`).
 
@@ -44,15 +44,17 @@ Cada equipo puede añadir `data` y lógica propia dentro de su funcionalidad cua
 
 ## Contratos identificados en el backend
 
-Usa un backend compatible con [serviceComplianceAPI en ddca9f4](https://github.com/OperviaStartup/serviceComplianceAPI/tree/ddca9f4). Para entrar al área de supervisión necesitas una cuenta activa con rol `SUPERVISOR` en ese entorno.
+Para evaluar, usa una revisión de `serviceComplianceAPI` que incluya `reviewReady` en la proyección operativa y `caseVersion` en el detalle de revisión. Para entrar al área de supervisión necesitas una cuenta activa con rol `SUPERVISOR` en ese entorno.
 
 | Método y ruta | Contrato observado |
 | --- | --- |
 | `POST /api/v1/auth/login` | Correo o documento en `identifier` y `password`. Devuelve los tokens y el rol. |
-| `POST /api/v1/auth/logout` | Revoca el token de renovación. La sesión de Flutter vive en memoria. |
+| `POST /api/v1/auth/refresh` | Rota los tokens. La sesión se guarda en almacenamiento seguro en móvil y se mantiene en memoria en web. |
+| `POST /api/v1/auth/logout` | Revoca el token de renovación y cierra la sesión local. |
 | `GET /api/v1/operational-obligations` | Obligaciones y conteos del alcance del supervisor, con filtros y paginación. |
 | `GET /api/v1/obligations/{id}/execution` | Obtiene la ejecución vinculada a una obligación. |
 | `GET /api/v1/compliance-reviews/executions/{id}` | Consulta una ejecución enviada, su evidencia, excepciones e información faltante. |
+| `POST /api/v1/compliance-reviews/executions/{id}/results` | Registra el resultado justificado con la versión de la ejecución revisada y la versión del caso. |
 | `GET /api/v1/evidence/{id}/content` | Descarga la foto privada con autorización. |
 
 ## Trabajo en equipo y pendientes
@@ -61,7 +63,7 @@ Consulta la [estrategia de ramas](docs/development/branching-strategy.md), la [g
 
 GitHub Actions verifica el formato de `lib` y `test`, ejecuta `flutter analyze` y `flutter test` en pushes y PR usando Flutter 3.47.9. La integración con la API y las compilaciones móviles no forman parte de ese flujo todavía.
 
-Quedan pendientes el registro de evaluaciones, las correctivas, el reporte de cumplimiento completo y la gestión administrativa. La pestaña Reportes muestra los conteos operativos de la consulta autorizada. No subir archivos `.env`, credenciales, certificados de firma ni secretos. El `.gitignore` reduce el riesgo, pero revisa cada cambio antes de confirmarlo.
+Quedan pendientes las pantallas de correctivas, el reporte de cumplimiento completo y la gestión administrativa. La pestaña Reportes muestra los conteos operativos de la consulta autorizada. No subir archivos `.env`, credenciales, certificados de firma ni secretos. El `.gitignore` reduce el riesgo, pero revisa cada cambio antes de confirmarlo.
 
 La firma Android de producción aún no está configurada; antes de distribuir una versión release, el equipo debe configurar su propia clave fuera del repositorio.
 

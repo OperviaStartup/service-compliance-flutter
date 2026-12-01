@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../../authentication/data/auth_repository.dart';
 
 enum OperationalStatus {
   assigned('ASSIGNED', 'Asignada'),
@@ -10,8 +11,6 @@ enum OperationalStatus {
   const OperationalStatus(this.value, this.label);
   final String value;
   final String label;
-
-  bool get canReview => this == submitted || this == excepted;
 
   static OperationalStatus parse(String value) {
     for (final status in values) {
@@ -31,6 +30,7 @@ class OperationalObligation {
     required this.operator,
     required this.dueAt,
     required this.status,
+    required this.reviewReady,
   });
 
   factory OperationalObligation.fromJson(Object? json) {
@@ -51,6 +51,9 @@ class OperationalObligation {
           operator: operator,
           dueAt: dueAt,
           status: OperationalStatus.parse(status),
+          reviewReady:
+              json['reviewReady'] == true ||
+              (json['reviewReady'] == null && status == 'SUBMITTED'),
         );
       }
     }
@@ -63,6 +66,7 @@ class OperationalObligation {
   final String? operator;
   final DateTime dueAt;
   final OperationalStatus status;
+  final bool reviewReady;
 }
 
 class OperationalPageData {
@@ -108,10 +112,10 @@ class OperationalPageData {
 }
 
 class OperationalRepository {
-  const OperationalRepository(this._api, this._token);
+  const OperationalRepository(this._api, this._auth);
 
   final ApiClient _api;
-  final String _token;
+  final AuthRepository _auth;
 
   Future<OperationalPageData> query({
     DateTime? fromDate,
@@ -134,7 +138,9 @@ class OperationalRepository {
       },
     );
     return OperationalPageData.fromJson(
-      await _api.get(path.toString(), token: _token),
+      await _auth.authorized(
+        (token) => _api.get(path.toString(), token: token),
+      ),
     );
   }
 

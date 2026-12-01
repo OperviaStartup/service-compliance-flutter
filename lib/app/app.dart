@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/network/api_client.dart';
 import '../features/authentication/data/auth_repository.dart';
@@ -37,9 +39,49 @@ class _HomePage extends StatefulWidget {
 
 class _HomePageState extends State<_HomePage> {
   late final _api = widget.api ?? ApiClient();
-  late final _auth = AuthRepository(_api);
+  late final _auth = AuthRepository(
+    _api,
+    storage: widget.api == null && !kIsWeb
+        ? const FlutterSecureStorage()
+        : null,
+    onExpired: _expireSession,
+  );
   AuthSession? _session;
   int _selected = 0;
+  bool _restoring = false;
+  String? _restoreError;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.api == null && !kIsWeb) _restore();
+  }
+
+  Future<void> _restore() async {
+    setState(() {
+      _restoring = true;
+      _restoreError = null;
+    });
+    try {
+      final session = await _auth.restore();
+      if (mounted) setState(() => _session = session);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _restoreError =
+              'No se pudo recuperar tu sesión. Comprueba la conexión.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  void _expireSession() {
+    if (!mounted || _restoring) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _signOut();
+  }
 
   @override
   void dispose() {
@@ -65,11 +107,11 @@ class _HomePageState extends State<_HomePage> {
     if (mounted && signedOut == true) _signOut();
   }
 
-  void _openReview(AuthSession session, int obligationId) {
+  void _openReview(int obligationId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ComplianceReviewPage(
-          repository: ComplianceReviewRepository(_api, session.token),
+          repository: ComplianceReviewRepository(_api, _auth),
           obligationId: obligationId,
         ),
       ),
@@ -78,6 +120,35 @@ class _HomePageState extends State<_HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_restoring) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_restoreError case final String error) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(error, textAlign: TextAlign.center),
+                TextButton(
+                  onPressed: _restore,
+                  child: const Text('Reintentar'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    await _auth.signOutLocally();
+                    if (mounted) setState(() => _restoreError = null);
+                  },
+                  child: const Text('Ingresar con otra cuenta'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final session = _session;
     if (session == null) {
       return SignInPage(
@@ -108,8 +179,8 @@ class _HomePageState extends State<_HomePage> {
         child: OperationalPage(
           key: ValueKey(section),
           section: section,
-          repository: OperationalRepository(_api, session.token),
-          onReview: (id) => _openReview(session, id),
+          repository: OperationalRepository(_api, _auth),
+          onReview: _openReview,
         ),
       ),
       bottomNavigationBar: NavigationBar(

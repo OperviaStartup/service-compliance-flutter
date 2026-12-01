@@ -232,12 +232,13 @@ class _OperationalPageState extends State<OperationalPage> {
                             subtitle: Text(
                               '${item.site} · ${item.status.label}\n'
                               '${item.operator ?? 'Sin responsable'} · '
-                              'Vence ${_date(item.dueAt.toLocal())}',
+                              'Vence ${_date(item.dueAt.toLocal())}'
+                              '${item.status == OperationalStatus.excepted && !item.reviewReady ? '\nPendiente de envío' : ''}',
                             ),
-                            trailing: item.status.canReview
+                            trailing: item.reviewReady
                                 ? const Icon(Icons.chevron_right)
                                 : null,
-                            onTap: item.status.canReview
+                            onTap: item.reviewReady
                                 ? () => widget.onReview(item.id)
                                 : null,
                           ),

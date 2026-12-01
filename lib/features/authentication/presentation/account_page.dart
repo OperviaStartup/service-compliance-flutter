@@ -72,7 +72,12 @@ class _AccountPageState extends State<AccountPage> {
               if (_signOutFailed) ...[
                 const Text('No se pudo cerrar la sesión en el servidor.'),
                 TextButton(
-                  onPressed: _closing ? null : widget.onSignedOut,
+                  onPressed: _closing
+                      ? null
+                      : () async {
+                          await widget.repository.signOutLocally();
+                          if (mounted) widget.onSignedOut();
+                        },
                   child: const Text('Salir en este dispositivo'),
                 ),
               ],
