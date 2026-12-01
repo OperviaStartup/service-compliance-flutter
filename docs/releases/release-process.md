@@ -1,6 +1,6 @@
 # Proceso de releases
 
-Cada componente (Flutter, API, Kotlin y landing) mantiene su propia versión y su propio repositorio. El estado actual de Flutter es `0.0.1+1`: `0.0.1` es la versión del producto, `1` el número de compilación de Flutter y `v0.0.1` un tag Git. Un tag no es por sí solo una GitHub Release ni un despliegue. `/api/v1` es un prefijo de contrato HTTP, no una versión SemVer del backend. Una línea base de integración identifica versiones y revisiones compatibles de varios componentes; véase el [ejemplo](integration-baseline.example.yaml).
+Cada componente (Flutter, API, Kotlin y landing) mantiene su propia versión y su propio repositorio. En Flutter, `0.1.0+2` identifica la versión del producto `0.1.0` y el número de compilación `2`. El tag de esa versión es `v0.1.0`. Un tag no es por sí solo una GitHub Release ni un despliegue. `/api/v1` es un prefijo de contrato HTTP, no una versión SemVer del backend. Una línea base de integración identifica versiones y revisiones compatibles de varios componentes; véase el [ejemplo](integration-baseline.example.yaml).
 
 ## Elegir versión
 

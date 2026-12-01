@@ -2,7 +2,7 @@
 
 Aplicación Flutter para supervisión de obligaciones operativas. Los supervisores pueden iniciar sesión, consultar el estado operativo y revisar y evaluar ejecuciones enviadas. La demo de incidencias está disponible desde la pantalla de acceso con datos de muestra.
 
-Versión inicial: `0.0.1` (build `1`).
+Versión: `0.1.0` (build `2`).
 
 ## Requisitos y ejecución
 
