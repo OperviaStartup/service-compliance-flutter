@@ -19,10 +19,12 @@ class UserAdministrationPage extends StatefulWidget {
     super.key,
     required this.repository,
     required this.onProfile,
+    required this.onPlanning,
   });
 
   final UserAdministrationRepository repository;
   final VoidCallback onProfile;
+  final VoidCallback onPlanning;
 
   @override
   State<UserAdministrationPage> createState() => _UserAdministrationPageState();
@@ -141,6 +143,11 @@ class _UserAdministrationPageState extends State<UserAdministrationPage> {
     appBar: AppBar(
       title: const Text('Administración'),
       actions: [
+        IconButton(
+          tooltip: 'Planes de servicio',
+          onPressed: widget.onPlanning,
+          icon: const Icon(Icons.event_note_outlined),
+        ),
         IconButton(
           tooltip: 'Actualizar administración',
           onPressed: _busy ? null : _reload,
