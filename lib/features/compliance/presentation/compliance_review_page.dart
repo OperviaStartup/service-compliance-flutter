@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../../app/opervia_theme.dart';
@@ -7,16 +5,21 @@ import '../../../core/format/lima_time.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../data/compliance_review_repository.dart';
+import '../data/corrective_repository.dart';
+import 'correctives_page.dart';
+import 'evidence_photo.dart';
 
 class ComplianceReviewPage extends StatefulWidget {
   const ComplianceReviewPage({
     super.key,
     required this.repository,
     required this.obligationId,
+    required this.correctives,
   });
 
   final ComplianceReviewRepository repository;
   final int obligationId;
+  final CorrectiveRepository correctives;
 
   @override
   State<ComplianceReviewPage> createState() => _ComplianceReviewPageState();
@@ -31,46 +34,17 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
     _review = widget.repository.review(widget.obligationId);
   }
 
-  void _reload() =>
-      setState(() => _review = widget.repository.review(widget.obligationId));
-
-  void _showPhoto(int id) {
-    final photo = widget.repository.photo(id);
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Evidencia fotográfica'),
-        content: FutureBuilder<Uint8List>(
-          future: photo,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Text('No se pudo mostrar la fotografía.');
-            }
-            if (!snapshot.hasData) {
-              return const Center(
-                heightFactor: 2,
-                child: CircularProgressIndicator(),
-              );
-            }
-            return Image.memory(
-              snapshot.data!,
-              semanticLabel: 'Fotografía de la ejecución',
-              errorBuilder: (_, _, _) =>
-                  const Text('No se pudo mostrar la fotografía.'),
-            );
-          },
-        ),
-        actions: [
-          Builder(
-            builder: (context) => TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cerrar'),
-            ),
-          ),
-        ],
-      ),
-    );
+  void _reload() {
+    setState(() {
+      _review = widget.repository.review(widget.obligationId);
+    });
   }
+
+  void _showPhoto(int id) => showEvidencePhoto(
+    context,
+    widget.repository.photo(id),
+    description: 'Fotografía de la ejecución',
+  );
 
   String _time(Object? timestamp) {
     final date = timestamp is String ? DateTime.tryParse(timestamp) : null;
@@ -217,6 +191,22 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
                         _ => outcome,
                       }),
                       Text(explanation),
+                      if (review.caseId case final int caseId)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.assignment_outlined),
+                          label: const Text('Gestionar correctivas'),
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => CorrectivesPage(
+                                caseId: caseId,
+                                repository: widget.correctives,
+                                caseTitle:
+                                    review.obligation['title'] as String? ??
+                                    'Obligación',
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 if (review.canEvaluate)
