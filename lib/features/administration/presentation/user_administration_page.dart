@@ -296,6 +296,11 @@ class _SeatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final availability = seats.available == 1 ? 'disponible' : 'disponibles';
+    final accounts = seats.activeUsers == 1
+        ? 'cuenta activa'
+        : 'cuentas activas';
+    final reservations = seats.pendingInvitations == 1 ? 'reserva' : 'reservas';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -306,11 +311,11 @@ class _SeatsCard extends StatelessWidget {
             Text('Cupos contratados', style: theme.textTheme.titleMedium),
             if (seats.subscribed)
               Text(
-                '${seats.available} disponibles de ${seats.limit}',
+                '${seats.available} $availability de ${seats.limit}',
                 style: theme.textTheme.headlineSmall,
               ),
             Text(
-              '${seats.activeUsers} cuentas activas · ${seats.pendingInvitations} reservas',
+              '${seats.activeUsers} $accounts · ${seats.pendingInvitations} $reservations',
             ),
             if (!seats.subscribed)
               const Text('La empresa aún no tiene suscripción.')
