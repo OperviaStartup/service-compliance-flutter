@@ -2,7 +2,7 @@
 
 Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
-Versión: `0.1.0` (build `2`).
+Versión: `0.2.0` (build `3`).
 
 ## Requisitos y ejecución
 
