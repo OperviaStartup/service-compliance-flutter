@@ -1,0 +1,28 @@
+name: Build TB2 Android beta
+
+on:
+  push:
+    branches:
+      - ci/tb2-reportes-android-apk
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build apk --debug --no-pub --dart-define=API_BASE_URL=https://service-compliance-api.onrender.com
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-tb2-reportes-android-beta-source
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
