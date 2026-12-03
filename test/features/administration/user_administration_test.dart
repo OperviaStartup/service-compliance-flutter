@@ -112,7 +112,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'demo-password');
     await tester.tap(find.text('Ingresar'));
     await tester.pumpAndSettle();
-    expect(find.text('1 disponibles de 3'), findsOneWidget);
+    expect(find.text('1 disponible de 3'), findsOneWidget);
     expect(find.byTooltip('Acciones de Admin de prueba'), findsNothing);
 
     await tester.tap(find.text('Invitar usuario'));
@@ -145,6 +145,7 @@ void main() {
     );
     expect(invite.onPressed, isNull);
     expect(find.text('Operario nuevo'), findsOneWidget);
+    expect(find.text('2 cuentas activas · 1 reserva'), findsOneWidget);
     await tester.tap(
       find.byTooltip('Acciones de invitación de Operario nuevo'),
     );
@@ -154,7 +155,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Cancelar invitación'));
     await tester.pumpAndSettle();
     expect(find.text('No hay invitaciones pendientes.'), findsOneWidget);
-    expect(find.text('1 disponibles de 3'), findsOneWidget);
+    expect(find.text('1 disponible de 3'), findsOneWidget);
 
     await tester.tap(find.text('Usuarios'));
     await tester.pumpAndSettle();
