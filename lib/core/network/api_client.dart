@@ -16,8 +16,23 @@ class ApiClient {
   Future<dynamic> get(String path, {String? token}) async =>
       _decode(await _request('GET', path, token: token));
 
-  Future<dynamic> post(String path, {Object? body, String? token}) async =>
-      _decode(await _request('POST', path, body: body, token: token));
+  Future<dynamic> post(
+    String path, {
+    Object? body,
+    String? token,
+    String? idempotencyKey,
+  }) async => _decode(
+    await _request(
+      'POST',
+      path,
+      body: body,
+      token: token,
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
+  Future<dynamic> put(String path, {Object? body, String? token}) async =>
+      _decode(await _request('PUT', path, body: body, token: token));
 
   Future<dynamic> patch(String path, {Object? body, String? token}) async =>
       _decode(await _request('PATCH', path, body: body, token: token));
@@ -55,6 +70,7 @@ class ApiClient {
     String path, {
     Object? body,
     String? token,
+    String? idempotencyKey,
     String accept = 'application/json',
   }) async {
     final base = Uri.tryParse(_baseUrl);
@@ -69,6 +85,9 @@ class ApiClient {
     final request = http.Request(method, base.resolve(path));
     request.headers['Accept'] = accept;
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (idempotencyKey != null) {
+      request.headers['Idempotency-Key'] = idempotencyKey;
+    }
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
