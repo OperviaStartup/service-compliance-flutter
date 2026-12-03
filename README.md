@@ -2,7 +2,7 @@
 
 Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
-Versión `0.4.0` (build `5`).
+Versión `0.5.0` (build `6`).
 
 Desde **Activar cuenta con invitación**, pega el enlace de invitación de Opervia o su código, consulta los términos del piloto y crea la contraseña. La cuenta se habilita con `POST /api/v1/invitations/accept`.
 
@@ -57,6 +57,10 @@ Para evaluar, usa una revisión de `serviceComplianceAPI` que incluya `reviewRea
 | `GET /api/v1/compliance-reviews/executions/{id}` | Consulta una ejecución enviada, su evidencia, excepciones e información faltante. |
 | `POST /api/v1/compliance-reviews/executions/{id}/results` | Registra el resultado justificado con la versión de la ejecución revisada y la versión del caso. |
 | `GET /api/v1/evidence/{id}/content` | Descarga la foto privada con autorización. |
+| `GET /api/v1/compliance-cases/{id}/corrective-actions` | Carga las acciones del caso y los operarios elegibles. Requiere la API v0.4.0. |
+| `POST /api/v1/compliance-cases/{id}/corrective-actions` | Asigna una acción con descripción, operario y fecha objetivo de Lima. |
+| `GET /api/v1/corrective-actions/{id}/attention-submissions` | Consulta los envíos con evidencia y su fecha de registro. |
+| `POST /api/v1/corrective-actions/{id}/return` y `/verify` | Devuelve o verifica la atención con motivo y versión vigente. |
 
 ## Trabajo en equipo y pendientes
 
@@ -64,7 +68,7 @@ Consulta la [estrategia de ramas](docs/development/branching-strategy.md), la [g
 
 GitHub Actions verifica el formato de `lib` y `test`, ejecuta `flutter analyze` y `flutter test` en pushes y PR usando Flutter 3.47.9. La integración con la API y las compilaciones móviles no forman parte de ese flujo todavía.
 
-En **Reportes**, selecciona el periodo y el servicio para consultar obligaciones, resultados, excepciones y correctivas de tu sede. Los envíos pendientes de evaluación tienen un conteo propio. Quedan pendientes las pantallas de correctivas y la gestión administrativa. Revisa el diff antes de confirmar cambios y conserva los archivos de credenciales y firma fuera del repositorio.
+En **Reportes**, selecciona el periodo y el servicio para consultar obligaciones, resultados, excepciones y correctivas de tu sede. Los envíos pendientes de evaluación tienen un conteo propio. En **Casos**, abre una ejecución evaluada y pulsa **Gestionar correctivas** para asignar, revisar fotos, devolver o cerrar la atención. Sigue pendiente la gestión administrativa. Revisa el diff antes de confirmar cambios y conserva los archivos de credenciales y firma fuera del repositorio.
 
 La firma Android de producción aún no está configurada; antes de distribuir una versión release, el equipo debe configurar su propia clave fuera del repositorio.
 

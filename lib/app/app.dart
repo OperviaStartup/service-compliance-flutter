@@ -7,6 +7,7 @@ import '../features/authentication/data/auth_repository.dart';
 import '../features/authentication/presentation/account_page.dart';
 import '../features/authentication/presentation/sign_in_page.dart';
 import '../features/compliance/data/compliance_review_repository.dart';
+import '../features/compliance/data/corrective_repository.dart';
 import '../features/compliance/presentation/compliance_review_page.dart';
 import '../features/obligations/data/operational_repository.dart';
 import '../features/obligations/presentation/operational_page.dart';
@@ -114,6 +115,7 @@ class _HomePageState extends State<_HomePage> {
       MaterialPageRoute<void>(
         builder: (_) => ComplianceReviewPage(
           repository: ComplianceReviewRepository(_api, _auth),
+          correctives: CorrectiveRepository(_api, _auth),
           obligationId: obligationId,
         ),
       ),
