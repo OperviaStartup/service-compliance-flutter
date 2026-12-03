@@ -4,6 +4,7 @@ import '../../../app/opervia_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../data/operational_repository.dart';
+import 'widgets/obligation_card.dart';
 
 enum OperationalSection {
   summary('Resumen operativo', 'Obligaciones dentro de tu alcance.'),
@@ -224,24 +225,9 @@ class _OperationalPageState extends State<OperationalPage> {
                     for (final item in data.items)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            leading: const Icon(Icons.assignment_outlined),
-                            title: Text(item.activity),
-                            subtitle: Text(
-                              '${item.site} · ${item.status.label}\n'
-                              '${item.operator ?? 'Sin responsable'} · '
-                              'Vence ${_date(item.dueAt.toLocal())}'
-                              '${item.status == OperationalStatus.excepted && !item.reviewReady ? '\nPendiente de envío' : ''}',
-                            ),
-                            trailing: item.reviewReady
-                                ? const Icon(Icons.chevron_right)
-                                : null,
-                            onTap: item.reviewReady
-                                ? () => widget.onReview(item.id)
-                                : null,
-                          ),
+                        child: ObligationCard(
+                          obligation: item,
+                          onReview: widget.onReview,
                         ),
                       ),
                   if (_showsList && data.nextCursor != null)
