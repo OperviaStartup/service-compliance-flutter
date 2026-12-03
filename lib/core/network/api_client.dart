@@ -19,6 +19,13 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body, String? token}) async =>
       _decode(await _request('POST', path, body: body, token: token));
 
+  Future<dynamic> patch(String path, {Object? body, String? token}) async =>
+      _decode(await _request('PATCH', path, body: body, token: token));
+
+  Future<void> delete(String path, {required String token}) async {
+    await _request('DELETE', path, token: token);
+  }
+
   Future<Uint8List> getImage(String path, {required String token}) async {
     final response = await _request(
       'GET',
