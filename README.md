@@ -1,30 +1,28 @@
 # Opervia Service Compliance
 
-Aplicación Flutter para supervisión de obligaciones operativas. Los supervisores pueden iniciar sesión, consultar el estado operativo y revisar y evaluar ejecuciones enviadas. La demo de incidencias está disponible desde la pantalla de acceso con datos de muestra.
+Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
 Versión: `0.1.0` (build `2`).
 
 ## Requisitos y ejecución
 
-- Flutter estable 3.47.9 y Dart 3.13.7 (versiones usadas en esta preparación). Consultar la [instalación oficial](https://docs.flutter.dev/install/manual).
-- Para Android: Android SDK, herramientas de línea de comandos, licencias aceptadas y un emulador o dispositivo. Para iOS se requiere macOS con Xcode. Para Windows, Visual Studio con herramientas de desarrollo de escritorio C++.
+- Flutter 3.47.9 y Dart 3.13.7.
+- Para Android, Android SDK y un emulador o dispositivo. Para iOS, macOS y Xcode. Para Windows, Visual Studio con las herramientas de C++.
+
+Desde la raíz del repositorio, con el backend local en el puerto 8080:
 
 ```sh
-flutter doctor -v
-flutter pub get
+flutter pub get --enforce-lockfile
 flutter devices
-flutter run -d edge
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
+```
+
+En el emulador Android, usa `http://10.0.2.2:8080` como URL del backend y selecciona el identificador del emulador con `-d`. En web, habilita el origen de Flutter en la configuración CORS del backend. Para un entorno compartido, pasa la URL HTTPS correspondiente.
+
+```sh
 flutter analyze
 flutter test
 ```
-
-El SDK se instaló en `C:\src\flutter`; abre una terminal nueva para usar el PATH actualizado. Cambia `edge` por el dispositivo elegido. Para configurar el cliente HTTP, pasa la URL de la API en compilación:
-
-```sh
-flutter run -d edge --dart-define=API_BASE_URL=http://localhost:8080
-```
-
-En el emulador Android estándar, usa `http://10.0.2.2:8080` para acceder al servidor del equipo anfitrión. Los dispositivos físicos necesitan una dirección accesible en la red. El tráfico HTTP sin cifrar puede requerir configuración específica de desarrollo en Android/iOS; usa HTTPS para entornos reales. En web, la API debe permitir el origen de la aplicación mediante CORS. La URL no es un secreto y `--dart-define` queda incorporado al binario: no lo uses para claves o contraseñas. No hay URL predeterminada; el cliente devuelve un error si falta o es inválida.
 
 ## Organización
 

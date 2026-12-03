@@ -116,11 +116,17 @@ void main() {
     expect(requests.last.url.queryParameters['status'], 'SUBMITTED,EXCEPTED');
     expect(find.textContaining('Pendiente de envío'), findsOneWidget);
     final requestCount = requests.length;
-    await tester.tap(find.text('Tarea con impedimento sin enviar'));
+    final pending = find.text('Tarea con impedimento sin enviar');
+    await tester.ensureVisible(pending);
+    await tester.pumpAndSettle();
+    await tester.tap(pending);
     await tester.pumpAndSettle();
     expect(requests, hasLength(requestCount));
 
-    await tester.tap(find.text('Limpieza de aulas'));
+    final submitted = find.text('Limpieza de aulas');
+    await tester.ensureVisible(submitted);
+    await tester.pumpAndSettle();
+    await tester.tap(submitted);
     await tester.pumpAndSettle();
     expect(find.text('Revisar ejecución'), findsOneWidget);
     expect(find.text('Información faltante'), findsOneWidget);
