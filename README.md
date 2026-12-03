@@ -2,7 +2,7 @@
 
 Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
-Versión `0.6.0` (build `7`).
+Versión `0.7.0` (build `8`).
 
 Desde **Activar cuenta con invitación**, pega el enlace de invitación de Opervia o su código, consulta los términos del piloto y crea la contraseña. La cuenta se habilita con `POST /api/v1/invitations/accept`.
 
@@ -71,7 +71,9 @@ Consulta la [estrategia de ramas](docs/development/branching-strategy.md), la [g
 
 GitHub Actions verifica el formato de `lib` y `test`, ejecuta `flutter analyze` y `flutter test` en pushes y PR usando Flutter 3.47.9. La integración con la API y las compilaciones móviles no forman parte de ese flujo todavía.
 
-En **Reportes**, selecciona el periodo y el servicio para consultar obligaciones, resultados, excepciones y correctivas de tu sede. Los envíos pendientes de evaluación tienen un conteo propio. En **Casos**, abre una ejecución evaluada para gestionar correctivas, registrar o corregir observaciones y consultar el historial cronológico. Desde una observación puedes abrir una reevaluación vinculada a esa versión. Estos flujos necesitan una API que devuelva el identificador del caso en la revisión (v0.4.0). Sigue pendiente la gestión administrativa. Revisa el diff antes de confirmar cambios y conserva los archivos de credenciales y firma fuera del repositorio.
+En **Reportes**, selecciona el periodo y el servicio para consultar obligaciones, resultados, excepciones y correctivas de tu sede. Los envíos pendientes de evaluación tienen un conteo propio. En **Casos**, abre una ejecución evaluada para gestionar correctivas, registrar o corregir observaciones y consultar el historial cronológico. Desde una observación puedes abrir una reevaluación vinculada a esa versión. Estos flujos necesitan una API que devuelva el identificador del caso en la revisión (v0.4.0).
+
+Una cuenta **Administradora** abre el panel de cupos y usuarios. El panel permite invitar por rol y sede, reenviar o cancelar una invitación, y administrar acceso y estado de cuentas de la misma empresa. Requiere la API v0.5.0 para `GET /api/v1/user-administration`. La planificación aún requiere usar la API. Conserva los archivos de credenciales y firma fuera del repositorio.
 
 La firma Android de producción aún no está configurada; antes de distribuir una versión release, el equipo debe configurar su propia clave fuera del repositorio.
 

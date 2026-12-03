@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/network/api_client.dart';
+import '../features/administration/data/user_administration_repository.dart';
+import '../features/administration/presentation/user_administration_page.dart';
 import '../features/authentication/data/auth_repository.dart';
 import '../features/authentication/presentation/account_page.dart';
 import '../features/authentication/presentation/sign_in_page.dart';
@@ -160,6 +162,12 @@ class _HomePageState extends State<_HomePage> {
       return SignInPage(
         repository: _auth,
         onSignedIn: (session) => setState(() => _session = session),
+      );
+    }
+    if (session.role == AccountRole.admin) {
+      return UserAdministrationPage(
+        repository: UserAdministrationRepository(_api, _auth),
+        onProfile: () => _openAccount(session),
       );
     }
     if (session.role != AccountRole.supervisor) {
