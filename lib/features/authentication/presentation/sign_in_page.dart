@@ -4,6 +4,7 @@ import '../../../app/opervia_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../../incidents/presentation/incidents_page.dart';
 import '../data/auth_repository.dart';
+import 'invitation_activation_page.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({
@@ -68,6 +69,16 @@ class _SignInPageState extends State<SignInPage> {
         builder: (_) => Scaffold(
           appBar: AppBar(title: const Text('Demostración')),
           body: const OperviaContent(child: IncidentsPage()),
+        ),
+      ),
+    );
+  }
+
+  void _activateAccount() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InvitationActivationPage(
+          activate: widget.repository.activateInvitation,
         ),
       ),
     );
@@ -164,6 +175,10 @@ class _SignInPageState extends State<SignInPage> {
                 ),
               ),
               const SizedBox(height: 12),
+              TextButton(
+                onPressed: _busy ? null : _activateAccount,
+                child: const Text('Activar cuenta con invitación'),
+              ),
               TextButton(
                 onPressed: _busy ? null : _showDemo,
                 child: const Text('Ver demostración de incidencias'),
