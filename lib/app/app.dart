@@ -14,6 +14,9 @@ import '../features/compliance/data/corrective_repository.dart';
 import '../features/compliance/presentation/compliance_review_page.dart';
 import '../features/obligations/data/operational_repository.dart';
 import '../features/obligations/presentation/operational_page.dart';
+import '../features/planning/data/planning_repository.dart';
+import '../features/planning/presentation/assignments_page.dart';
+import '../features/planning/presentation/planning_page.dart';
 import '../features/reports/data/compliance_report_repository.dart';
 import '../features/reports/presentation/compliance_report_page.dart';
 import 'opervia_backdrop.dart';
@@ -126,6 +129,24 @@ class _HomePageState extends State<_HomePage> {
     );
   }
 
+  void _openPlanning() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            PlanningPage(repository: PlanningRepository(_api, _auth)),
+      ),
+    );
+  }
+
+  void _openAssignments() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AssignmentsPage(repository: PlanningRepository(_api, _auth)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_restoring) {
@@ -168,6 +189,7 @@ class _HomePageState extends State<_HomePage> {
       return UserAdministrationPage(
         repository: UserAdministrationRepository(_api, _auth),
         onProfile: () => _openAccount(session),
+        onPlanning: _openPlanning,
       );
     }
     if (session.role != AccountRole.supervisor) {
@@ -182,6 +204,11 @@ class _HomePageState extends State<_HomePage> {
       appBar: AppBar(
         title: const Text('Opervia'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.assignment_ind_outlined),
+            tooltip: 'Asignaciones',
+            onPressed: _openAssignments,
+          ),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: 'Perfil',
