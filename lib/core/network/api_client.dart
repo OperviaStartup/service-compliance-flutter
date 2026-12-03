@@ -73,9 +73,16 @@ class ApiClient {
       final response = await http.Response.fromStream(streamed)
           .timeout(const Duration(seconds: 15));
       if (response.statusCode < 200 || response.statusCode >= 300) {
+        String? code;
+        try {
+          if (_decode(response) case {'code': final String value}) code = value;
+        } on ApiException {
+          // HTML and other upstream error responses do not have an API code.
+        }
         throw ApiException(
           'La API respondió con el código ${response.statusCode}.',
           statusCode: response.statusCode,
+          code: code,
         );
       }
       return response;
@@ -92,9 +99,10 @@ class ApiClient {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
   final String message;
   final int? statusCode;
+  final String? code;
   @override
   String toString() => message;
 }

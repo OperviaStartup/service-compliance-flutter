@@ -4,10 +4,13 @@ import '../../../app/opervia_theme.dart';
 import '../../../core/format/lima_time.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/async_state_view.dart';
+import '../data/case_activity_repository.dart';
 import '../data/compliance_review_repository.dart';
 import '../data/corrective_repository.dart';
 import 'correctives_page.dart';
 import 'evidence_photo.dart';
+import 'case_history_page.dart';
+import 'case_observations_page.dart';
 
 class ComplianceReviewPage extends StatefulWidget {
   const ComplianceReviewPage({
@@ -15,11 +18,13 @@ class ComplianceReviewPage extends StatefulWidget {
     required this.repository,
     required this.obligationId,
     required this.correctives,
+    required this.caseActivity,
   });
 
   final ComplianceReviewRepository repository;
   final int obligationId;
   final CorrectiveRepository correctives;
+  final CaseActivityRepository caseActivity;
 
   @override
   State<ComplianceReviewPage> createState() => _ComplianceReviewPageState();
@@ -38,6 +43,34 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
     setState(() {
       _review = widget.repository.review(widget.obligationId);
     });
+  }
+
+  Future<void> _openObservations(
+    int caseId,
+    String title,
+    bool canEvaluate,
+  ) async {
+    final observation = await Navigator.of(context).push<CaseObservation>(
+      MaterialPageRoute(
+        builder: (_) => CaseObservationsPage(
+          caseId: caseId,
+          caseTitle: title,
+          canEvaluate: canEvaluate,
+          repository: widget.caseActivity,
+        ),
+      ),
+    );
+    if (!mounted || observation == null) return;
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => _ObservationEvaluationPage(
+          obligationId: widget.obligationId,
+          observation: observation,
+          repository: widget.repository,
+        ),
+      ),
+    );
+    if (mounted && saved == true) _reload();
   }
 
   void _showPhoto(int id) => showEvidencePhoto(
@@ -80,13 +113,12 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
             }
             final execution = review.execution;
             final operator = execution['operator'];
+            final title =
+                review.obligation['title']?.toString() ?? 'Obligación';
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  review.obligation['title']?.toString() ?? 'Obligación',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                Text(title, style: Theme.of(context).textTheme.headlineSmall),
                 if (review.obligation['siteName'] case final String site)
                   Text(site),
                 _ReviewSection(
@@ -191,7 +223,7 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
                         _ => outcome,
                       }),
                       Text(explanation),
-                      if (review.caseId case final int caseId)
+                      if (review.caseId case final int caseId) ...[
                         OutlinedButton.icon(
                           icon: const Icon(Icons.assignment_outlined),
                           label: const Text('Gestionar correctivas'),
@@ -200,13 +232,34 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
                               builder: (_) => CorrectivesPage(
                                 caseId: caseId,
                                 repository: widget.correctives,
-                                caseTitle:
-                                    review.obligation['title'] as String? ??
-                                    'Obligación',
+                                caseTitle: title,
                               ),
                             ),
                           ),
                         ),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.comment_outlined),
+                          label: const Text('Observaciones del cliente'),
+                          onPressed: () => _openObservations(
+                            caseId,
+                            title,
+                            review.canEvaluate,
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.history),
+                          label: const Text('Historial del caso'),
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => CaseHistoryPage(
+                                caseId: caseId,
+                                caseTitle: title,
+                                repository: widget.caseActivity,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 if (review.canEvaluate)
@@ -225,17 +278,106 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
   );
 }
 
+class _ObservationEvaluationPage extends StatefulWidget {
+  const _ObservationEvaluationPage({
+    required this.obligationId,
+    required this.observation,
+    required this.repository,
+  });
+
+  final int obligationId;
+  final CaseObservation observation;
+  final ComplianceReviewRepository repository;
+
+  @override
+  State<_ObservationEvaluationPage> createState() =>
+      _ObservationEvaluationPageState();
+}
+
+class _ObservationEvaluationPageState
+    extends State<_ObservationEvaluationPage> {
+  late Future<ComplianceReview> _review = widget.repository.review(
+    widget.obligationId,
+  );
+
+  void _reload() {
+    setState(() {
+      _review = widget.repository.review(widget.obligationId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Reevaluar caso')),
+    body: OperviaContent(
+      child: SafeArea(
+        top: false,
+        child: FutureBuilder<ComplianceReview>(
+          future: _review,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const LoadingView();
+            }
+            final review = snapshot.data;
+            if (review == null) {
+              final error = snapshot.error;
+              return ErrorView(
+                message: error is ApiException
+                    ? error.message
+                    : 'No se pudo actualizar la revisión.',
+                onRetry: _reload,
+              );
+            }
+            if (!review.canEvaluate ||
+                review.caseId != widget.observation.caseId) {
+              return const ErrorView(
+                message:
+                    'La reevaluación no está disponible para esta revisión.',
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _ReviewSection(
+                  title: 'Observación de origen',
+                  children: [
+                    Text(widget.observation.description),
+                    Text(
+                      '${widget.observation.origin.label} · Revisión ${widget.observation.revision}',
+                    ),
+                  ],
+                ),
+                _EvaluationForm(
+                  review: review,
+                  repository: widget.repository,
+                  observationId: widget.observation.id,
+                  onSaved: () => Navigator.of(context).pop(true),
+                  onReload: _reload,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
 class _EvaluationForm extends StatefulWidget {
   const _EvaluationForm({
     super.key,
     required this.review,
     required this.repository,
     required this.onSaved,
+    this.onReload,
+    this.observationId,
   });
 
   final ComplianceReview review;
   final ComplianceReviewRepository repository;
   final VoidCallback onSaved;
+  final VoidCallback? onReload;
+  final int? observationId;
 
   @override
   State<_EvaluationForm> createState() => _EvaluationFormState();
@@ -249,6 +391,7 @@ class _EvaluationFormState extends State<_EvaluationForm> {
   bool? _criterionPassed;
   bool _saving = false;
   bool _stale = false;
+  bool _sourceUnavailable = false;
   String? _error;
 
   bool get _isReevaluation => (widget.review.caseVersion ?? 0) > 0;
@@ -273,6 +416,7 @@ class _EvaluationFormState extends State<_EvaluationForm> {
         exceptionsAccepted: _exceptions,
         explanation: _explanation.text.trim(),
         reevaluationReason: _reason.text.trim(),
+        observationId: widget.observationId,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -283,9 +427,17 @@ class _EvaluationFormState extends State<_EvaluationForm> {
       if (mounted) {
         setState(() {
           _stale = error.statusCode == 409;
-          _error = _stale
-              ? 'La revisión cambió. Actualízala antes de evaluar.'
-              : error.message;
+          _sourceUnavailable =
+              error.code == 'OBSERVATION_ALREADY_EVALUATED' ||
+              error.code == 'OBSERVATION_NOT_LATEST';
+          _error = switch (error.code) {
+            'OBSERVATION_ALREADY_EVALUATED' =>
+              'Esta versión de la observación ya se usó en una evaluación.',
+            'OBSERVATION_NOT_LATEST' => 'La observación tiene una corrección posterior. Selecciona la versión vigente.',
+            _ when _stale =>
+              'La revisión cambió. Actualízala antes de evaluar.',
+            _ => error.message,
+          };
         });
       }
     } finally {
@@ -346,7 +498,7 @@ class _EvaluationFormState extends State<_EvaluationForm> {
           ),
           validator: _required,
         ),
-        if (_isReevaluation)
+        if (_isReevaluation && widget.observationId == null)
           TextFormField(
             controller: _reason,
             enabled: !_saving,
@@ -357,9 +509,9 @@ class _EvaluationFormState extends State<_EvaluationForm> {
             validator: _required,
           ),
         if (_error case final String error) Text(error),
-        if (_stale)
+        if (_stale && !_sourceUnavailable)
           TextButton(
-            onPressed: widget.onSaved,
+            onPressed: widget.onReload ?? widget.onSaved,
             child: const Text('Actualizar revisión'),
           ),
         FilledButton(

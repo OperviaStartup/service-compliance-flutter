@@ -109,6 +109,7 @@ class ComplianceReviewRepository {
     required Map<int, bool> exceptionsAccepted,
     required String explanation,
     required String reevaluationReason,
+    int? observationId,
   }) async {
     final hasRejectedException = exceptionsAccepted.values.contains(false);
     final outcome = !criterionPassed || hasRejectedException
@@ -118,7 +119,9 @@ class ComplianceReviewRepository {
         : 'COMPLIANT';
     await _auth.authorized(
       (token) => _api.post(
-        '/api/v1/compliance-reviews/executions/${review.execution['id']}/results',
+        observationId == null
+            ? '/api/v1/compliance-reviews/executions/${review.execution['id']}/results'
+            : '/api/v1/client-observations/$observationId/reevaluations',
         token: token,
         body: {
           'outcome': outcome,
@@ -140,7 +143,7 @@ class ComplianceReviewRepository {
               },
           ],
           'explanation': explanation,
-          if ((review.caseVersion ?? 0) > 0)
+          if (observationId == null && (review.caseVersion ?? 0) > 0)
             'reevaluationReason': reevaluationReason,
         },
       ),
