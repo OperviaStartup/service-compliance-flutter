@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:service_compliance/core/network/api_client.dart';
 import 'package:service_compliance/features/authentication/data/auth_repository.dart';
 import 'package:service_compliance/features/compliance/data/corrective_repository.dart';
+import 'package:service_compliance/features/compliance/data/case_activity_repository.dart';
 import 'package:service_compliance/features/compliance/presentation/compliance_review_page.dart';
 import 'package:service_compliance/features/compliance/data/compliance_review_repository.dart';
 
@@ -120,6 +121,7 @@ void main() {
           obligationId: 5,
           repository: ComplianceReviewRepository(api, auth),
           correctives: CorrectiveRepository(api, auth),
+          caseActivity: CaseActivityRepository(api, auth),
         ),
       ),
     );
