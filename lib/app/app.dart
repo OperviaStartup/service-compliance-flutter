@@ -10,6 +10,8 @@ import '../features/compliance/data/compliance_review_repository.dart';
 import '../features/compliance/presentation/compliance_review_page.dart';
 import '../features/obligations/data/operational_repository.dart';
 import '../features/obligations/presentation/operational_page.dart';
+import '../features/reports/data/compliance_report_repository.dart';
+import '../features/reports/presentation/compliance_report_page.dart';
 import 'opervia_backdrop.dart';
 import 'opervia_theme.dart';
 
@@ -176,12 +178,16 @@ class _HomePageState extends State<_HomePage> {
         ],
       ),
       body: OperviaContent(
-        child: OperationalPage(
-          key: ValueKey(section),
-          section: section,
-          repository: OperationalRepository(_api, _auth),
-          onReview: _openReview,
-        ),
+        child: section == OperationalSection.reports
+            ? ComplianceReportPage(
+                repository: ComplianceReportRepository(_api, _auth),
+              )
+            : OperationalPage(
+                key: ValueKey(section),
+                section: section,
+                repository: OperationalRepository(_api, _auth),
+                onReview: _openReview,
+              ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,

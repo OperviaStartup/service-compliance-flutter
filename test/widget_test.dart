@@ -68,6 +68,34 @@ void main() {
               }),
               200,
             );
+          case '/api/v1/operational-obligations/compliance-report':
+            return http.Response(
+              jsonEncode({
+                'report': {
+                  'siteName': 'Sede de prueba',
+                  'services': [
+                    {'id': 3, 'name': 'Limpieza'},
+                  ],
+                  'obligations': 2,
+                  'evaluations': {
+                    'compliant': 0,
+                    'exceptionAccepted': 0,
+                    'nonCompliant': 0,
+                    'pending': 1,
+                    'withoutSubmission': 1,
+                  },
+                  'exceptions': {'recorded': 0, 'affectedObligations': 0},
+                  'correctiveActions': {
+                    'total': 0,
+                    'open': 0,
+                    'awaitingVerification': 0,
+                    'closed': 0,
+                    'overdue': 0,
+                  },
+                },
+              }),
+              200,
+            );
           case '/api/v1/obligations/5/execution':
             return http.Response('{"id":12}', 200);
           case '/api/v1/compliance-reviews/executions/12':
@@ -108,7 +136,22 @@ void main() {
     );
     expect(IconTheme.of(navigationIcon).size, 32);
 
-    for (final tab in ['Reportes', 'Actividades', 'Casos']) {
+    await tester.tap(find.text('Reportes').last);
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(OperviaBackdrop)), same(backdrop));
+    expect(find.text('Reporte de cumplimiento'), findsOneWidget);
+    expect(find.text('Sede: Sede de prueba'), findsOneWidget);
+    expect(find.text('Pendientes de evaluación'), findsOneWidget);
+    final datePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+    expect(requests.last.url.queryParameters['fromDate'], matches(datePattern));
+    expect(requests.last.url.queryParameters['toDate'], matches(datePattern));
+    await tester.tap(find.text('Todos los servicios'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Limpieza').last);
+    await tester.pumpAndSettle();
+    expect(requests.last.url.queryParameters['serviceId'], '3');
+
+    for (final tab in ['Actividades', 'Casos']) {
       await tester.tap(find.text(tab).last);
       await tester.pumpAndSettle();
       expect(tester.element(find.byType(OperviaBackdrop)), same(backdrop));

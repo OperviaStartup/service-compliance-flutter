@@ -2,7 +2,7 @@
 
 Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
-Versión: `0.3.0` (build `4`).
+Versión `0.4.0` (build `5`).
 
 Desde **Activar cuenta con invitación**, pega el enlace de invitación de Opervia o su código, consulta los términos del piloto y crea la contraseña. La cuenta se habilita con `POST /api/v1/invitations/accept`.
 
@@ -52,6 +52,7 @@ Para evaluar, usa una revisión de `serviceComplianceAPI` que incluya `reviewRea
 | `POST /api/v1/auth/refresh` | Rota los tokens. La sesión se guarda en almacenamiento seguro en móvil y se mantiene en memoria en web. |
 | `POST /api/v1/auth/logout` | Revoca el token de renovación y cierra la sesión local. |
 | `GET /api/v1/operational-obligations` | Obligaciones y conteos del alcance del supervisor, con filtros y paginación. |
+| `GET /api/v1/operational-obligations/compliance-report` | Reporte de la sede del supervisor por periodo y servicio. Requiere la API v0.3.0. |
 | `GET /api/v1/obligations/{id}/execution` | Obtiene la ejecución vinculada a una obligación. |
 | `GET /api/v1/compliance-reviews/executions/{id}` | Consulta una ejecución enviada, su evidencia, excepciones e información faltante. |
 | `POST /api/v1/compliance-reviews/executions/{id}/results` | Registra el resultado justificado con la versión de la ejecución revisada y la versión del caso. |
@@ -63,7 +64,7 @@ Consulta la [estrategia de ramas](docs/development/branching-strategy.md), la [g
 
 GitHub Actions verifica el formato de `lib` y `test`, ejecuta `flutter analyze` y `flutter test` en pushes y PR usando Flutter 3.47.9. La integración con la API y las compilaciones móviles no forman parte de ese flujo todavía.
 
-Quedan pendientes las pantallas de correctivas, el reporte de cumplimiento completo y la gestión administrativa. La pestaña Reportes muestra los conteos operativos de la consulta autorizada. No subir archivos `.env`, credenciales, certificados de firma ni secretos. El `.gitignore` reduce el riesgo, pero revisa cada cambio antes de confirmarlo.
+En **Reportes**, selecciona el periodo y el servicio para consultar obligaciones, resultados, excepciones y correctivas de tu sede. Los envíos pendientes de evaluación tienen un conteo propio. Quedan pendientes las pantallas de correctivas y la gestión administrativa. Revisa el diff antes de confirmar cambios y conserva los archivos de credenciales y firma fuera del repositorio.
 
 La firma Android de producción aún no está configurada; antes de distribuir una versión release, el equipo debe configurar su propia clave fuera del repositorio.
 
