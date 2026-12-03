@@ -11,6 +11,7 @@ class ComplianceReview {
     required this.exceptions,
     required this.missingInformation,
     required this.reviewVersion,
+    this.caseId,
     required this.caseVersion,
     required this.complete,
     required this.decision,
@@ -33,6 +34,7 @@ class ComplianceReview {
         reviewVersion: json['reviewVersion'] is String
             ? json['reviewVersion'] as String
             : null,
+        caseId: json['caseId'] is int ? json['caseId'] as int : null,
         caseVersion: json['caseVersion'] is int
             ? json['caseVersion'] as int
             : null,
@@ -59,6 +61,7 @@ class ComplianceReview {
   final List<Map<String, Object?>> exceptions;
   final List<Map<String, Object?>> missingInformation;
   final String? reviewVersion;
+  final int? caseId;
   final int? caseVersion;
   final bool complete;
   final Map<String, Object?>? decision;
