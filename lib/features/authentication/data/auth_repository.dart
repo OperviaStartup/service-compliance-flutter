@@ -110,6 +110,13 @@ class AuthRepository {
     return session;
   }
 
+  Future<void> activateInvitation(String token, String password) async {
+    await _api.post(
+      '/api/v1/invitations/accept',
+      body: {'token': token, 'password': password},
+    );
+  }
+
   Future<T> authorized<T>(Future<T> Function(String token) request) async {
     final session = _active;
     final generation = _sessionGeneration;

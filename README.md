@@ -2,7 +2,9 @@
 
 Aplicación Flutter para supervisar obligaciones operativas. En **Actividades** y **Casos** se muestran el estado, la sede, el responsable y el vencimiento en hora de Lima. Cuando la ejecución está lista, la tarjeta permite abrir la revisión de evidencias. Las excepciones sin envío aparecen como **Pendiente de envío**. La demo de incidencias está disponible desde el inicio de sesión.
 
-Versión: `0.2.0` (build `3`).
+Versión: `0.3.0` (build `4`).
+
+Desde **Activar cuenta con invitación**, pega el enlace de invitación de Opervia o su código, consulta los términos del piloto y crea la contraseña. La cuenta se habilita con `POST /api/v1/invitations/accept`.
 
 ## Requisitos y ejecución
 

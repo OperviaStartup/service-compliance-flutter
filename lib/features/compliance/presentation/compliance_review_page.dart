@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../app/opervia_theme.dart';
+import '../../../core/format/lima_time.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../data/compliance_review_repository.dart';
@@ -73,11 +74,7 @@ class _ComplianceReviewPageState extends State<ComplianceReviewPage> {
 
   String _time(Object? timestamp) {
     final date = timestamp is String ? DateTime.tryParse(timestamp) : null;
-    if (date == null) return 'Sin registro';
-    final local = date.toLocal();
-    final labels = MaterialLocalizations.of(context);
-    return '${labels.formatCompactDate(local)} · '
-        '${labels.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
+    return date == null ? 'Sin registro' : '${formatLimaDateTime(date)} (Lima)';
   }
 
   @override

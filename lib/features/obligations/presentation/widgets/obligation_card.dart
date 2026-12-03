@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/lima_time.dart';
+
 import '../../data/operational_repository.dart';
 
 class ObligationCard extends StatelessWidget {
@@ -83,7 +85,7 @@ class ObligationCard extends StatelessWidget {
                 Text('Sede: ${obligation.site}'),
                 if (operator != null && operator.isNotEmpty)
                   Text('Responsable: $operator'),
-                Text('Vence: ${_formatLima(obligation.dueAt)} (Lima)'),
+                Text('Vence: ${formatLimaDateTime(obligation.dueAt)} (Lima)'),
                 if (obligation.status == OperationalStatus.excepted &&
                     !obligation.reviewReady) ...[
                   const SizedBox(height: 8),
@@ -107,13 +109,5 @@ class ObligationCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  // Mostrar la hora de la operación aunque el dispositivo use otra zona.
-  static String _formatLima(DateTime instant) {
-    final lima = instant.toUtc().subtract(const Duration(hours: 5));
-    String twoDigits(int value) => value.toString().padLeft(2, '0');
-    return '${twoDigits(lima.day)}/${twoDigits(lima.month)}/${lima.year} '
-        '${twoDigits(lima.hour)}:${twoDigits(lima.minute)}';
   }
 }
